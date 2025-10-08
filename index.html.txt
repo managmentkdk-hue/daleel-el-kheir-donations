@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>كلنا دليل الخير | منصة التبرع</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.2/papaparse.min.js"></script>
+    <style>
+        /* تعريف الألوان المستوحاة من الشعار والهوية البصرية */
+        :root {
+            --primary-blue: #0077B6;
+            --primary-orange: #F18F01;
+            --primary-green: #5E8C61;
+            --primary-gray: #4B5563;
+            --accent-blue: #005F7F;
+            --accent-orange: #D94F00;
+            --accent-green: #4A7C59;
+            --text-dark: #1F2937;
+            --background-page: #F8F9FA;
+            --card-bg: #FFFFFF;
+            --gradient-primary: linear-gradient(135deg, #0077B6 0%, #005F7F 100%);
+            --gradient-orange: linear-gradient(135deg, #F18F01 0%, #D94F00 100%);
+            --gradient-green: linear-gradient(135deg, #5E8C61 0%, #4A7C59 100%);
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Tajawal', system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+            background-color: var(--background-page);
+            color: var(--text-dark);
+            min-height: 100vh;
+            direction: rtl;
+            text-align: right;
+            position: relative;
+            overflow-x: hidden;
+            padding-bottom: 2rem;
+        }
+
+        /* HEADER STYLES */
+        .main-header-card {
+            background: var(--gradient-primary);
+            position: relative;
+            overflow: hidden;
+            border-radius: 24px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+            color: white;
+            padding: 50px 30px;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+        .main-header-card h1 {
+            font-size: 2.2rem;
+            font-weight: 900;
+            color: #FFFFFF;
+            margin-bottom: 8px;
+            text-shadow: 0 3px 6px rgba(0,0,0,0.3);
+            line-height: 1.3;
+        }
+        @media (min-width: 768px) {
+            .main-header-card h1 { font-size: 3.5rem; }
+            .main-header-card { padding: 60px 40px; }
+        }
+        .main-header-card .tagline {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        /* CARD STYLES */
+        .card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            border: 1px solid #E5E7EB;
+            position: relative;
+            overflow: hidden;
+        }
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 25px rgba(0, 0, 0, 0.12);
+        }
+        .card-inner-padding {
+            padding: 16px;
+        }
+        @media (min-width: 768px) {
+            .card-inner-padding {
+                padding: 20px;
+            }
+        }
+
+        /* BADGES */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            border-radius: 20px;
+            padding: 4px 10px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .badge.type-زكاة { background: var(--gradient-orange); }
+        .badge.type-صدقة { background: var(--gradient-green); }
+        .badge.type-صدقة-جارية { background: linear-gradient(135deg, #10B981 0%, #059669 100%); }
+        .badge.type-زكاة\/صدقة { background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%); }
+        .badge.type-كفالة { background: var(--gradient-primary); }
+        .badge.type-أخرى { background: linear-gradient(135deg, var(--primary-gray) 0%, #374151 100%); }
+
+        /* BUTTONS - تم التأكيد على Flexbox لتوسيط المحتوى */
+        
+        /* 1. Donate Now Button (Primary Action - Solid Green) */
+        .btn-donate-solid {
+            background: var(--gradient-green);
+            color: white;
+            border-radius: 12px;
+            padding: 10px 18px;
+            font-weight: 700;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            border: 2px solid transparent;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+        .btn-donate-solid:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+        }
+
+        /* 2. View Details Button (Secondary Action - Outline Blue) */
+        .btn-details-secondary {
+            background: #FFFFFF;
+            color: var(--primary-blue);
+            border: 2px solid var(--primary-blue);
+            border-radius: 12px;
+            padding: 8px 18px;
+            font-weight: 700;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+        .btn-details-secondary:hover {
+            background: var(--primary-blue);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        /* 3. Active Details State (Consistent Solid Blue) */
+        .details-toggle-btn.active {
+            background: var(--gradient-primary);
+            color: white;
+            border-color: transparent;
+            transform: translateY(0);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            padding: 10px 18px;
+            gap: 0.5rem;
+        }
+
+        /* PROGRESS BAR */
+        .progress-bar {
+            height: 6px;
+            border-radius: 3px;
+            background: #E5E7EB;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            border-radius: 3px;
+            background: var(--gradient-green);
+            transition: width 0.6s ease;
+        }
+
+        /* CASE CODE DISPLAY */
+        .case-code-display {
+            background: #F8FAFC;
+            border: 1px solid #E2E8F0;
+            border-radius: 10px;
+            padding: 6px 10px;
+            font-weight: 600;
+            color: var(--accent-blue);
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: all 0.2s ease;
+        }
+
+        /* FILTER BUTTONS */
+        .filter-btn {
+            background-color: #FFFFFF;
+            color: var(--text-dark);
+            font-weight: 600;
+            padding: 8px 15px;
+            border-radius: 10px;
+            transition: all 0.2s ease;
+            cursor: pointer;
+            border: 1px solid #E5E7EB;
+        }
+        .filter-btn.active {
+            background: var(--gradient-primary);
+            color: white;
+            border-color: transparent;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        /* SEARCH INPUT */
+        .search-container input {
+            padding: 10px 20px;
+            padding-right: 48px;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            border: 1px solid #D1D5DB;
+            background: #FFFFFF;
+            transition: all 0.2s ease;
+        }
+        .search-container input:focus {
+            outline: none;
+            border-color: var(--primary-blue);
+            box-shadow: 0 0 0 3px rgba(0, 119, 182, 0.1);
+        }
+
+        /* DETAILS SECTION */
+        .details-section {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.6s ease;
+            background: #F8F9FA;
+            border-top: 1px solid #E5E7EB;
+            padding: 0;
+        }
+        .details-section.show {
+            max-height: 500px;
+            padding: 15px 16px;
+        }
+        .details-section h4 {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--primary-blue);
+            margin-bottom: 10px;
+        }
+        .details-section .amount-row {
+            padding: 8px;
+            background: #F0F9FF;
+            border-radius: 8px;
+            border: 1px solid #D1E7FF;
+            font-size: 0.85rem;
+        }
+        /* Card Icon */
+        .card-icon-wrapper {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            font-size: 1.5rem;
+            color: white;
+            margin: 0 auto 0.75rem;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+        .card-icon-wrapper.type-زكاة { background: var(--gradient-orange); }
+        .card-icon-wrapper.type-صدقة { background: var(--gradient-green); }
+        .card-icon-wrapper.type-كفالة { background: var(--gradient-primary); }
+        .card-icon-wrapper.type-أخرى { background: var(--primary-gray); }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            min-width: 280px;
+            max-width: 90%;
+            padding: 12px 20px;
+            border-radius: 10px;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            opacity: 0;
+            transition: all 0.3s ease;
+            background: var(--primary-blue);
+            color: white;
+            z-index: 60;
+            direction: rtl;
+        }
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+    </style>
+</head>
+<body class="min-h-screen p-4 md:p-6">
+    <div id="toast" class="toast"></div>
+    <header class="max-w-7xl mx-auto mb-6">
+        <div class="main-header-card">
+            <div class="header-content-area">
+                <img src="https://kollenango.org/modules/netsahem/imgs/logo1.png?1663710363" alt="شعار مؤسسة كلنا دليل الخير" class="h-14 md:h-16 mx-auto mb-3" />
+                <h1>مؤسسة كلنا دليل الخير</h1>
+                <p class="tagline text-lg font-semibold text-gray-100">أكواد التبرع المتاحة لمساعدتكم على فعل الخير</p>
+                <p class="text-xs text-center font-bold text-gray-200 mt-1">#خلي_الخير_عادة | #خلي_الخير_صح</p>
+            </div>
+        </div>
+    </header>
+    <section class="max-w-7xl mx-auto mb-6">
+        <div class="card card-inner-padding">
+            <h2 class="text-xl font-bold mb-3 text-center" style="color: var(--primary-blue);">فكرتنا ببساطة</h2>
+            <p class="text-gray-700 leading-relaxed max-w-3xl mx-auto text-center text-sm">
+                منذ عام 2001، نحاول مساعدة الناس على فعل الخير. بندور على الأماكن الخيرية الموثوقة، وننشر أنشطتها لنقلل التكرار في الخير، ونعمل على تحقيق التكامل بين الجمعيات.
+            </p>
+        </div>
+    </section>
+    <section class="max-w-7xl mx-auto mb-6">
+        <div class="card card-inner-padding">
+            <div class="search-container mb-5 relative">
+                <input type="text" id="searchInput" class="w-full text-right" placeholder="ابحث باسم الحالة أو الكود..." />
+                <i class="fa-solid fa-magnifying-glass absolute top-1/2 -translate-y-1/2 left-4 text-gray-400"></i>
+            </div>
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="filter-buttons-container flex flex-wrap sm:flex-nowrap gap-2 overflow-x-auto pb-2 sm:pb-0">
+                    <button class="filter-btn active" data-filter="الكل">
+                        <i class="fa-solid fa-list ml-1"></i> الكل
+                    </button>
+                    <button class="filter-btn" data-filter="زكاة">
+                        <i class="fa-solid fa-hand-holding-dollar ml-1"></i> زكاة
+                    </button>
+                    <button class="filter-btn" data-filter="صدقات">
+                        <i class="fa-solid fa-hand-holding-heart ml-1"></i> صدقات
+                    </button>
+                    <button class="filter-btn" data-filter="كفالة">
+                        <i class="fa-solid fa-child-reaching ml-1"></i> كفالة
+                    </button>
+                </div>
+                <div class="relative w-full sm:w-auto">
+                    <select id="sortSelect" class="sort-select w-full sm:w-auto filter-btn" style="border-radius: 10px; padding: 8px 3rem 8px 15px; appearance: none; background-image: url('data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" fill=\"%234B5563\" viewBox=\"0 0 24 24\"><path d=\"M7 10l5 5 5-5z\"/></svg>'); background-repeat: no-repeat; background-position: left 10px center;">
+                        <option value="default">الترتيب: تلقائي</option>
+                        <option value="progress">الأكثر اكتمالاً</option>
+                        <option value="remaining">المبلغ المتبقي (من الأقل للأعلى)</option>
+                        <option value="required">المبلغ المطلوب (من الأقل للأعلى)</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+    </section>
+    <div id="loading" class="max-w-7xl mx-auto py-8">
+        <div class="text-center">
+            <div class="loading-spinner"></div>
+            <p class="text-gray-600 text-sm">جاري تحميل الحالات من جوجل شيتس...</p>
+        </div>
+    </div>
+    <div id="emptyState" class="max-w-7xl mx-auto py-8 hidden">
+        <div class="text-center">
+            <div class="text-5xl text-gray-300 mb-3"><i class="fa-solid fa-inbox"></i></div>
+            <h3 class="text-lg font-semibold text-gray-500">لا توجد حالات تبرع متاحة حاليًا</h3>
+            <p class="text-gray-400 text-sm mt-1">يرجى التحقق مرة أخرى لاحقًا، أو التواصل معنا للمزيد من المعلومات.</p>
+            <button id="retryBtnEmpty" class="mt-4 btn-donate-solid px-4 py-2">
+                <i class="fa-solid fa-rotate-right ml-2"></i> إعادة تحميل
+            </button>
+        </div>
+    </div>
+    <main class="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 hidden" id="cardsContainer"></main>
+    <section class="max-w-7xl mx-auto mt-5 mb-6">
+        <div class="card card-inner-padding">
+            <div class="bg-yellow-50 text-yellow-800 rounded-lg p-3 text-sm font-medium border-l-4 border-yellow-500">
+                <i class="fa-solid fa-circle-info ml-2"></i>
+                <span class="font-bold">ملاحظة هامة:</span> في حالة زيادة المبلغ أو توفير جزء منه، يتم تحويله لحالة أخرى من نفس نوع المساعدة.
+            </div>
+        </div>
+    </section>
+    <section class="max-w-7xl mx-auto mt-5 mb-6">
+        <div class="card card-inner-padding">
+            <h2 class="text-xl font-bold mb-3 text-center" style="color: var(--primary-blue);">مصارف زكاة المال</h2>
+            <p class="text-gray-700 leading-relaxed max-w-3xl mx-auto mb-5 text-center text-sm">
+                تقوم مؤسسة كلنا دليل الخير بإدارة زكاة مالك وصرفها على البنود الموضحة أدناه:
+            </p>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 mb-6">
+                <div class="bg-gray-50 rounded-lg p-4 border border-gray-200">
+                    <h3 class="text-lg font-bold text-primary-blue mb-2">كفالات</h3>
+                    <ul class="text-sm space-y-2 text-gray-700">
+                        <li>كفالات شهرية (أيتام، فقراء ومساكين، أطفال ذوي احتياجات خاصة، كفالة علاج).</li>
+                        <li>كفالة شهرية لأسرة محتاجة.</li>
+                        <li>كفالة مصاريف دار مسنات (الكود: 1495).</li>
+                        <li>كفالة إعانة طلاب مكفوفين (الكود: 2562).</li>
+                        <li>كفالة لطلاب علم.</li>
+                    </ul>
+                </div>
+                <div class="bg-gray-50 rounded-lg p-4 border border-gray-200">
+                    <h3 class="text-lg font-bold text-primary-green mb-2">حالات مرضية</h3>
+                    <p class="text-sm text-gray-700 mb-2">
+                        يتم صرفها على الحالات المرضية التي تحتاج إلى عمليات جراحية، جلسات علاج، أدوية، أو أي متطلبات صحية أخرى.
+                    </p>
+                    <ul class="text-sm space-y-2 text-gray-700">
+                        <li>للاستفسار عن حالات محددة، يرجى التواصل معنا.</li>
+                    </ul>
+                </div>
+                <div class="bg-gray-50 rounded-lg p-4 border border-gray-200">
+                    <h3 class="text-lg font-bold text-primary-orange mb-2">سداد دين</h3>
+                    <p class="text-sm text-gray-700">
+                        يتم سداد دين الغارمين والغارمات أو سداد دين المصروفات المدرسية.
+                    </p>
+                </div>
+                <div class="bg-gray-50 rounded-lg p-4 border border-gray-200">
+                    <h3 class="text-lg font-bold text-primary-gray mb-2">مشروعات صغيرة</h3>
+                    <p class="text-sm text-gray-700">
+                        مشروعات صغيرة يتم تمويلها للأسر الأكثر احتياجاً، بهدف توفير مصدر دخل ثابت ومساعدتهم على تحقيق الاكتفاء الذاتي والعيش باستقرار.
+                    </p>
+                </div>
+                <div class="bg-gray-50 rounded-lg p-4 border border-gray-200">
+                    <h3 class="text-lg font-bold text-primary-blue mb-2">ترميم بيوت</h3>
+                    <p class="text-sm text-gray-700">
+                        ترميم البيوت المحتاجة، والذي يشمل بناء أسقف وحمامات، أو أي تجديدات أساسية أخرى لضمان بيئة آمنة وكريمة للأسر.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+    <footer class="max-w-7xl mx-auto mt-10 mb-6">
+        <div class="card card-inner-padding">
+            <h2 class="text-xl font-bold mb-3 text-center" style="color: var(--primary-blue);">مجالات التطوع</h2>
+            <p class="text-gray-700 leading-relaxed max-w-3xl mx-auto mb-5 text-center text-sm">
+                نوفر العديد من الفرص للتطوع والمشاركة الفعالة في إحداث تغيير إيجابي في المجتمع.
+            </p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-6">
+                <div class="program-card flex items-start gap-4 p-4 bg-gray-50 rounded-lg border border-gray-200">
+                    <i class="fa-solid fa-heart-circle-check text-lg mt-1" style="color: var(--primary-orange);"></i>
+                    <div>
+                        <h3 class="font-bold text-gray-800">خروجة خير</h3>
+                        <p class="text-sm text-gray-700">زيارات وخروجات لدور الأيتام والمسنين وذوي الاحتياجات الخاصة، ومعارض خيرية.</p>
+                    </div>
+                </div>
+                <div class="program-card flex items-start gap-4 p-4 bg-gray-50 rounded-lg border border-gray-200">
+                    <i class="fa-solid fa-boxes-stacked text-lg mt-1" style="color: var(--primary-green);"></i>
+                    <div>
+                        <h3 class="font-bold text-gray-800">فرز وتوصيل تبرعات</h3>
+                        <p class="text-sm text-gray-700">المساعدة في فرز التبرعات العينية وتوصيلها إلى مستحقيها في "مشوار خير".</p>
+                    </div>
+                </div>
+                <div class="program-card flex items-start gap-4 p-4 bg-gray-50 rounded-lg border border-gray-200">
+                    <i class="fa-solid fa-brain text-lg mt-1" style="color: var(--primary-blue);"></i>
+                    <div>
+                        <h3 class="font-bold text-gray-800">مشاركة بالعلم والخبرة</h3>
+                        <p class="text-sm text-gray-700">ساهم في مجالات تخصصك مثل الطب، الصيدلة، التصوير، علم النفس، والتدريب.</p>
+                    </div>
+                </div>
+                <div class="program-card flex items-start gap-4 p-4 bg-gray-50 rounded-lg border border-gray-200">
+                    <i class="fa-solid fa-hands-clapping text-lg mt-1" style="color: var(--primary-gray);"></i>
+                    <div>
+                        <h3 class="font-bold text-gray-800">مجالات أخرى</h3>
+                        <p class="text-sm text-gray-700">هناك دائماً فرصة للمساهمة في حملاتنا وفعالياتنا المستمرة.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="border-t border-gray-200 pt-5 mt-5">
+                <div class="text-center mb-6">
+                    <h2 class="text-lg font-bold text-gray-800 mb-2">تواصل معنا وتبرع</h2>
+                    <p class="text-gray-600 leading-relaxed text-sm max-w-2xl mx-auto">كن جزءًا من رحلة الخير وساهم في إحداث فرق.
+                        تواصل معنا عبر وسائل التواصل الاجتماعي أو تبرع مباشرةً.</p>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-6">
+                    <a href="https://wa.me/message/YYXWLUDTMPQLO1" target="_blank" class="flex items-center gap-4 p-3 rounded-xl bg-green-50 hover:bg-green-100 transition-colors border border-green-200">
+                        <div class="w-9 h-9 flex items-center justify-center rounded-full bg-green-200 text-green-700 text-lg">
+                            <i class="fab fa-whatsapp"></i>
+                        </div>
+                        <div class="flex-grow">
+                            <p class="font-bold text-gray-800">تواصل عبر الواتساب</p>
+                            <p class="text-xs text-gray-600">للاستفسارات والتبرع المباشر</p>
+                        </div>
+                        <i class="fa-solid fa-chevron-left text-gray-400"></i>
+                    </a>
+                    <a href="https://www.facebook.com/groups/kheirguide" target="_blank" class="flex items-center gap-4 p-3 rounded-xl bg-blue-50 hover:bg-blue-100 transition-colors border border-blue-200">
+                        <div class="w-9 h-9 flex items-center justify-center rounded-full bg-blue-200 text-blue-700 text-lg">
+                            <i class="fab fa-facebook-f"></i>
+                        </div>
+                        <div class="flex-grow">
+                            <p class="font-bold text-gray-800">تابعنا على فيسبوك</p>
+                            <p class="text-xs text-gray-600">آخر الأخبار والحملات</p>
+                        </div>
+                        <i class="fa-solid fa-chevron-left text-gray-400"></i>
+                    </a>
+                </div>
+                <div class="border-t border-gray-200 pt-5 mt-5 text-center">
+                    <p class="text-gray-600 font-medium mb-2 text-xs">#خلي_الخير_عاده | #انت_دليل_الخير | #شكرا_انك_دليل_خير | #خلي_الخير_صح</p>
+                    <p class="text-xs text-gray-500">© 2024 مؤسسة كلنا دليل الخير للتنمية الشاملة. جميع الحقوق محفوظة.</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+    <script>
+        const sheetURL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSBh_ZKzluS-axBzXswJsEasimH7rjdmNAjqSxNNhXdxGQOIkS8_a4Xj05YnsnpD_bBwcXA1sQKlOsB/pub?output=csv";
+        const whatsappNumber = "+201096067093";
+        const cardsContainer = document.getElementById('cardsContainer');
+        const loadingElement = document.getElementById('loading');
+        const emptyStateElement = document.getElementById('emptyState');
+        const toast = document.getElementById('toast');
+        const filterButtons = document.querySelectorAll('.filter-btn');
+        const searchInput = document.getElementById('searchInput');
+        const sortSelect = document.getElementById('sortSelect');
+        let allItems = [];
+        let originalOrder = [];
+        let currentFilter = 'الكل';
+        
+        const formatCurrency = (n) => {
+            const num = Number(n);
+            return isNaN(num) ? '0' : num.toLocaleString('ar-EG', { style: 'decimal', minimumFractionDigits: 0, maximumFractionDigits: 0 });
+        };
+
+        const getCardStyles = (type) => {
+            const normalizedType = (type || '').trim().replace(/\s/g, '').toLowerCase();
+            if (normalizedType.includes('صدقةجارية') || normalizedType.includes('صدقة-جارية')) {
+                return { badgeClass: 'type-صدقة-جارية', icon: 'fa-mosque', label: 'صدقة جارية', iconClass: 'type-صدقة' };
+            }
+            if (normalizedType.includes('زكاة') && normalizedType.includes('صدقة')) {
+                return { badgeClass: 'type-زكاة\/صدقة', icon: 'fa-handshake-angle', label: 'زكاة/صدقة', iconClass: 'type-زكاة' };
+            }
+            if (normalizedType.includes('زكاة')) {
+                return { badgeClass: 'type-زكاة', icon: 'fa-hand-holding-dollar', label: 'زكاة', iconClass: 'type-زكاة' };
+            }
+            if (normalizedType.includes('صدقة') || normalizedType.includes('صدقات')) {
+                return { badgeClass: 'type-صدقة', icon: 'fa-hand-holding-heart', label: 'صدقة', iconClass: 'type-صدقة' };
+            }
+            if (normalizedType.includes('كفالة') || normalizedType.includes('طالبعلم') || normalizedType.includes('يتيم')) {
+                return { badgeClass: 'type-كفالة', icon: 'fa-child-reaching', label: 'كفالة', iconClass: 'type-كفالة' };
+            }
+            return { badgeClass: 'type-أخرى', icon: 'fa-circle-question', label: 'أخرى', iconClass: 'type-أخرى' };
+        };
+
+        function showToast(message, isSuccess = true) {
+            toast.innerHTML = `<i class="fa-solid ${isSuccess ? 'fa-check-circle' : 'fa-exclamation-triangle'} ml-2"></i><span>${message}</span>`;
+            toast.style.backgroundColor = isSuccess ? 'var(--primary-blue)' : '#DC2626';
+            toast.classList.add('show');
+            setTimeout(() => { toast.classList.remove('show'); }, 3000);
+        }
+        
+        function toggleDetails(cardElement) {
+            const detailsSection = cardElement.querySelector('.details-section');
+            const toggleBtn = cardElement.querySelector('.details-toggle-btn');
+            const isShowing = detailsSection.classList.contains('show');
+
+            document.querySelectorAll('.details-section.show').forEach(section => {
+                if (section !== detailsSection) {
+                    section.classList.remove('show');
+                    section.closest('.card')?.querySelector('.details-toggle-btn')?.classList.remove('active');
+                }
+            });
+
+            if (isShowing) {
+                detailsSection.classList.remove('show');
+                toggleBtn.classList.remove('active');
+            } else {
+                detailsSection.classList.add('show');
+                toggleBtn.classList.add('active');
+            }
+        }
+
+        function fetchData() {
+            loadingElement.classList.remove('hidden');
+            cardsContainer.classList.add('hidden');
+            emptyStateElement.classList.add('hidden');
+            Papa.parse(sheetURL, {
+                download: true,
+                header: true,
+                skipEmptyLines: true,
+                complete: function(results) {
+                    allItems = results.data
+                    .filter(row => row['الكود'] && row['حالة التبرع'] !== 'مكتمل')
+                    .map((row, index) => {
+                        const requiredAmount = parseFloat(row['المطلوب'] || 0);
+                        const remainingAmount = parseFloat(row['المتبقي'] || 0);
+                        const progress = requiredAmount > 0 ? Math.round(((requiredAmount - remainingAmount) / requiredAmount) * 100) : 0;
+                        const styles = getCardStyles(row["النوع"] || 'أخرى');
+                        return {
+                            id: index + 1,
+                            types: [styles.label],
+                            primaryType: row["النوع"] || 'أخرى',
+                            title: (row["الوصف"] || 'لا يوجد وصف').trim(),
+                            amount: requiredAmount,
+                            remaining: remainingAmount,
+                            code: (row["الكود"] || 'غير معروف').trim(),
+                            details: (row["التفاصيل"] || 'لا توجد تفاصيل إضافية متاحة.').trim(),
+                            progress: Math.max(0, Math.min(100, progress)),
+                            styles: styles
+                        };
+                    });
+                    originalOrder = [...allItems];
+                    updateDisplay();
+                    loadingElement.classList.add('hidden');
+                },
+                error: function(error) {
+                    console.error('خطأ في تحميل البيانات:', error);
+                    loadingElement.innerHTML = `
+                        <div class="text-center py-8">
+                            <div class="text-5xl text-red-500 mb-3"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                            <h3 class="text-lg font-semibold text-gray-700">فشل في تحميل البيانات</h3>
+                            <p class="text-gray-600 text-sm mt-1">تعذر الاتصال بجوجل شيتس. يرجى التأكد من أن الرابط صحيح وأن ملف CSV منشور بشكل عام.</p>
+                            <button id="retryBtnError" class="mt-4 btn-donate-solid px-4 py-2">
+                                <i class="fa-solid fa-rotate-right ml-2"></i> إعادة المحاولة
+                            </button>
+                        </div>
+                    `;
+                    document.getElementById('retryBtnError')?.addEventListener('click', fetchData);
+                }
+            });
+        }
+        
+        function renderCards(itemsToRender) {
+            cardsContainer.innerHTML = '';
+            if (itemsToRender.length === 0) {
+                emptyStateElement.classList.remove('hidden');
+                cardsContainer.classList.add('hidden');
+                return;
+            }
+            emptyStateElement.classList.add('hidden');
+            cardsContainer.classList.remove('hidden');
+
+            itemsToRender.forEach((item) => {
+                const cardElement = document.createElement('article');
+                cardElement.className = `card`;
+                cardElement.dataset.item = JSON.stringify(item);
+                const whatsappMessage = `أريد التبرع للحالة ذات الكود: ${item.code} - ${item.title}`;
+                const encodedWhatsappMessage = encodeURIComponent(whatsappMessage);
+
+                cardElement.innerHTML = `
+                    <div class="card-inner-padding">
+                        <div class="card-icon-wrapper ${item.styles.iconClass}">
+                            <i class="fa-solid ${item.styles.icon}"></i>
+                        </div>
+                        <div class="flex items-center justify-center mb-3">
+                            <span class="badge ${item.styles.badgeClass}">
+                                <i class="fa-solid ${item.styles.icon} ml-1"></i> ${item.styles.label}
+                            </span>
+                        </div>
+                        <div class="mb-3 text-center">
+                            <h3 class="text-lg font-extrabold text-gray-800 leading-snug mb-1">${item.title}</h3>
+                            <div class="text-xl font-black" style="color: var(--primary-orange);">
+                                ${formatCurrency(item.remaining)} <span class="text-sm font-semibold text-gray-700">جنيه متبقي</span>
+                            </div>
+                        </div>
+                        <div class="progress-bar mb-2">
+                            <div class="progress-fill" style="width: ${item.progress}%"></div>
+                        </div>
+                        <div class="flex justify-between items-center text-xs font-semibold text-gray-700 mb-3">
+                            <span>المطلوب: <span style="color: var(--primary-blue)">${formatCurrency(item.amount)}</span> جنيه</span>
+                            <span>تم جمع: <span style="color: var(--primary-green)">${item.progress}%</span></span>
+                        </div>
+                        
+                        <div class="case-code-display mb-3">
+                            <div class="text-gray-600 font-semibold">الكود: <span style="color: var(--accent-blue)">${item.code}</span></div>
+                            <button class="text-primary-blue hover:text-accent-blue text-xs font-bold copy-code-btn" data-code="${item.code}" aria-label="نسخ الكود">
+                                <i class="fa-regular fa-copy ml-1.5"></i>نسخ
+                            </button>
+                        </div>
+                        
+                        <div class="flex gap-3">
+                            <button class="btn-details-secondary w-1/2 details-toggle-btn">
+                                <i class="fa-solid fa-info-circle"></i> <span>عرض التفاصيل</span>
+                            </button>
+                            <a href="https://wa.me/${whatsappNumber}?text=${encodedWhatsappMessage}" target="_blank" class="btn-donate-solid w-1/2">
+                                <i class="fa-brands fa-whatsapp"></i> <span>تواصل للتبرع</span>
+                            </a>
+                        </div>
+                    </div>
+                    <div class="details-section">
+                        <h4><i class="fa-solid fa-info-circle ml-1"></i> التفاصيل الكاملة</h4>
+                        <p class="text-sm leading-relaxed text-gray-700">${item.details}</p>
+                        <div class="grid grid-cols-2 gap-3 mt-4 text-sm font-bold">
+                            <div class="amount-row">
+                                <span class="label">المطلوب</span>
+                                <span class="value" style="color: var(--primary-blue)">${formatCurrency(item.amount)} ج</span>
+                            </div>
+                            <div class="amount-row">
+                                <span class="label">المتبقي</span>
+                                <span class="value" style="color: var(--primary-orange)">${formatCurrency(item.remaining)} ج</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                cardElement.querySelector('.details-toggle-btn').addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    toggleDetails(cardElement);
+                });
+
+                cardsContainer.appendChild(cardElement);
+            });
+
+            document.querySelectorAll('.copy-code-btn').forEach(button => {
+                button.addEventListener('click', handleCopyCode);
+            });
+        }
+        
+        function updateDisplay() {
+            let filteredItems = [...allItems];
+            const currentSearch = searchInput.value.trim().toLowerCase();
+            const currentSort = sortSelect.value;
+            
+            if (currentFilter !== 'الكل') {
+                filteredItems = filteredItems.filter(item =>
+                    item.styles.label.includes(currentFilter) || (currentFilter === 'صدقات' && (item.styles.label === 'صدقة' || item.styles.label === 'صدقة جارية' || item.styles.label === 'زكاة/صدقة'))
+                );
+            }
+
+            if (currentSearch) {
+                filteredItems = filteredItems.filter(item =>
+                    item.title.toLowerCase().includes(currentSearch) ||
+                    item.code.toLowerCase().includes(currentSearch)
+                );
+            }
+            
+            if (currentFilter === 'صدقات') {
+                filteredItems.sort((a, b) => {
+                    const getPriority = (label) => {
+                        if (label === 'صدقة جارية') return 0;
+                        return 1;
+                    };
+                    const priorityA = getPriority(a.styles.label);
+                    const priorityB = getPriority(b.styles.label);
+                    
+                    if (priorityA !== priorityB) {
+                        return priorityA - priorityB;
+                    }
+                    return a.id - b.id;
+                });
+            } else if (currentSort === 'progress') {
+                filteredItems.sort((a, b) => b.progress - a.progress);
+            } else if (currentSort === 'remaining') {
+                filteredItems.sort((a, b) => a.remaining - b.remaining);
+            } else if (currentSort === 'required') {
+                filteredItems.sort((a, b) => a.amount - b.amount);
+            } else {
+                filteredItems.sort((a, b) => originalOrder.findIndex(item => item.id === a.id) - originalOrder.findIndex(item => item.id === b.id));
+            }
+            
+            renderCards(filteredItems);
+        }
+        
+        function updateFilterButtons() {
+            filterButtons.forEach(btn => {
+                if (btn.dataset.filter === currentFilter) {
+                    btn.classList.add('active');
+                } else {
+                    btn.classList.remove('active');
+                }
+            });
+        }
+
+        function handleFilter(event) {
+            currentFilter = event.currentTarget.dataset.filter;
+            updateFilterButtons();
+            updateDisplay();
+        }
+
+        function handleSearch() { updateDisplay(); }
+        function handleSort() { updateDisplay(); }
+
+        function handleCopyCode(event) {
+            event.stopPropagation();
+            const codeToCopy = event.currentTarget.dataset.code;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(codeToCopy).then(() => {
+                    showToast(`تم نسخ الكود: ${codeToCopy}`, true);
+                }).catch(err => {
+                    console.error('فشل في نسخ الكود: ', err);
+                    fallbackCopyTextToClipboard(codeToCopy);
+                });
+            } else {
+                fallbackCopyTextToClipboard(codeToCopy);
+            }
+        }
+        
+        function fallbackCopyTextToClipboard(text) {
+            const textArea = document.createElement("textarea");
+            textArea.value = text;
+            textArea.style.position = "fixed";
+            textArea.style.left = "-999999px";
+            textArea.style.top = "-999999px";
+            document.body.appendChild(textArea);
+            textArea.focus();
+            textArea.select();
+            try {
+                document.execCommand('copy');
+                showToast(`تم نسخ الكود: ${text}`, true);
+            } catch (err) {
+                showToast('فشل نسخ الكود، يرجى المحاولة يدوياً', false);
+                console.error('فشل في النسخ', err);
+            }
+            document.body.removeChild(textArea);
+        }
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            fetchData();
+            document.getElementById('retryBtnEmpty')?.addEventListener('click', fetchData);
+            filterButtons.forEach(button => { button.addEventListener('click', handleFilter); });
+            searchInput.addEventListener('input', handleSearch);
+            sortSelect.addEventListener('change', handleSort);
+        });
+        
+        setInterval(fetchData, 300000);
+    </script>
+</body>
+</html>
