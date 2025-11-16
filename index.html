@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>حاسبة الزكاة الاحترافية | مؤسسة كلنا دليل الخير</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght @300;400;500;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+    <style>
+        /* تعريف الألوان بناءً على الهوية البصرية */
+        :root {
+            --primary-blue: #0077B6; /* أزرق إسلامي */
+            --primary-orange: #F18F01; /* برتقالي ذهبي */
+            --primary-green: #5E8C61; /* أخضر طبيعي */
+            --text-dark: #1F2937;
+            --card-bg: #ffffff;
+            --bg-body: #f4f6f9; 
+            --shadow-medium: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        body {
+            font-family: 'Tajawal', sans-serif;
+            color: var(--text-dark);
+            direction: rtl;
+            text-align: right;
+            line-height: 1.7;
+            min-height: 100vh;
+            
+            /* الخلفية الإسلامية الاحترافية */
+            background-color: #f4f6f9; 
+            background-image: 
+                linear-gradient(45deg, rgba(0, 119, 182, 0.015) 25%, transparent 25%), 
+                linear-gradient(-45deg, rgba(0, 119, 182, 0.015) 25%, transparent 25%), 
+                linear-gradient(45deg, transparent 75%, rgba(0, 119, 182, 0.015) 75%), 
+                linear-gradient(-45deg, transparent 75%, rgba(0, 119, 182, 0.015) 75%);
+            background-size: 50px 50px; 
+            background-repeat: repeat;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+            padding: 1.5rem;
+        }
+        
+        /* تنسيق الهيدر */
+        .header-zakat {
+            background-color: var(--primary-blue);
+            color: white;
+            padding: 3rem 1.5rem;
+            text-align: center;
+            position: relative;
+            background-image: linear-gradient(135deg, var(--primary-blue) 0%, #004d73 100%);
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+            border-bottom-left-radius: 20px;
+            border-bottom-right-radius: 20px;
+        }
+        .header-zakat h1 {
+            font-weight: 900;
+        }
+
+        /* تنسيق بطاقة الحاسبة الرئيسية */
+        .calculator-card {
+            background-color: var(--card-bg);
+            border-radius: 16px; 
+            box-shadow: var(--shadow-medium);
+            padding: 2.5rem;
+            margin-top: -60px; 
+            position: relative;
+            z-index: 10;
+        }
+        
+        /* تنسيق حقول الإدخال */
+        .input-group input:not([disabled]) {
+            border: 2px solid #e0e0e0; 
+            background-color: #f9f9f9;
+            padding: 0.5rem 1rem; 
+            border-radius: 8px; 
+            font-size: 1rem; 
+            width: 100%;
+            text-align: right;
+            font-weight: 500;
+            line-height: 1.5; 
+            transition: border-color 0.3s, box-shadow 0.3s;
+            height: 44px; 
+        }
+
+        .input-group input:focus:not([disabled]) {
+            border-color: var(--primary-orange); 
+            box-shadow: 0 0 0 2px rgba(241, 143, 1, 0.25);
+            outline: none;
+        }
+
+        /* تنسيق قسم النصاب - مُعدّل ليعكس اللون الذهبي بدلاً من الأحمر الصارخ */
+        .nisab-section {
+            background-color: #fffbeb; /* خلفية صفراء خفيفة (ذهبية) */
+            border-right: 4px solid var(--primary-orange); /* شريط برتقالي */
+            padding: 1.5rem; 
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            margin-bottom: 1.5rem;
+        }
+        .nisab-title {
+            color: var(--primary-blue); /* العنوان باللون الأزرق الأساسي */
+        }
+        
+        /* تنسيق خانة النصاب المحسوب */
+        .nisab-display-container {
+            background-color: #fefce8; /* أصفر أفتح */
+            border: 2px solid var(--primary-orange); 
+            border-radius: 8px;
+            padding: 0.5rem 1rem; 
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            margin-top: 0.25rem;
+            display: flex;
+            align-items: center; 
+            justify-content: center; 
+            height: 44px; /* ليتطابق مع حقول الإدخال الأخرى */
+        }
+        
+        #nisabValueDisplay {
+            font-family: 'Tajawal', sans-serif;
+            font-weight: 800; 
+            font-size: 1.4rem; 
+            color: #d97706; /* لون برتقالي داكن (ذهبي) */
+            display: block;
+            line-height: 1.2;
+        }
+
+        /* تنسيق بطاقات الملاحظات الجانبية */
+        .sidebar-card {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            margin-bottom: 1.5rem;
+            border-top: 5px solid var(--primary-blue);
+        }
+        
+        .fiqh-note {
+            background-color: #f0f8ff;
+            border-left: 4px solid var(--primary-orange);
+            padding: 1rem;
+            border-radius: 8px;
+            margin-top: 1rem;
+            line-height: 1.5;
+        }
+        
+        /* تنسيق النتيجة النهائية */
+        .result-box {
+            background-color: var(--primary-green); 
+            color: white;
+            border-radius: 10px;
+            padding: 2rem;
+            margin-top: 1.5rem;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(94, 140, 97, 0.5);
+        }
+
+        .zakat-amount {
+            font-size: 3rem; 
+            font-weight: 900;
+            color: var(--primary-orange);
+            display: block;
+            margin-top: 0.5rem;
+            background-color: rgba(0, 0, 0, 0.15);
+            padding: 0.5rem 0;
+            border-radius: 8px;
+        }
+
+        /* تنسيق زر التبرع */
+        .donate-button {
+            background-color: var(--primary-orange);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 700;
+            transition: background-color 0.3s ease;
+        }
+        .donate-button:hover {
+            background-color: #d97706;
+        }
+        /* لتنسيق حقول العملات الأجنبية متجاورة */
+        .currency-input-flex {
+            display: flex;
+            gap: 0.5rem; /* مسافة بين الحقلين */
+        }
+        .currency-input-flex input {
+             flex: 1; /* لجعل الحقلين يأخذان مساحة متساوية */
+        }
+        .list-fiqh li {
+            position: relative;
+            padding-right: 1.25rem; /* مسافة للأيقونة */
+        }
+        .list-fiqh li::before {
+            content: "\f058"; /* أيقونة check-circle */
+            font-family: "Font Awesome 6 Free";
+            font-weight: 900;
+            color: var(--primary-blue);
+            position: absolute;
+            right: 0;
+            top: 0.3rem;
+            font-size: 0.8rem;
+        }
+    </style>
+</head>
+<body>
+
+<header class="header-zakat relative">
+    <h3 class="text-xl font-medium mb-1">حاسبة زكاة</h3>
+    <h4 class="text-lg font-light mb-4">مقدمة من مؤسسة كلنا دليل الخير</h4>
+    <h1 class="text-4xl font-extrabold mt-4">
+        <span class="text-primary-orange">احسب زكاتك</span> بدقة شرعية
+    </h1>
+    </header>
+
+<main class="container">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        
+        <div class="lg:col-span-2">
+            <div class="calculator-card">
+                <h2 class="text-2xl font-bold text-primary-blue mb-6 border-b pb-2">
+                    حاسبة زكاة المال والعملات
+                </h2>
+
+                <div class="nisab-section">
+                    <h3 class="font-bold text-xl nisab-title mb-4 flex items-center">
+                        <i class="fas fa-hand-holding-usd ml-2 text-2xl"></i>
+                        الخطوة الأولى: تحديد النصاب الشرعي (الحد الأدنى لوجوب الزكاة)
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        
+                        <div class="input-group">
+                            <label for="goldPrice" class="font-semibold block mb-1 text-primary-blue text-sm">سعر جرام الذهب عيار 24 (الخالص) (ج.م)</label>
+                            <input type="number" id="goldPrice" placeholder="أدخل سعر الذهب اليوم" min="1" oninput="calculateZakat()">
+                        </div>
+                        
+                        <div class="input-group">
+                            <label class="font-semibold block mb-1 text-primary-blue text-sm">النصاب الشرعي المحسوب (85 جرام عيار 24)</label>
+                            <div class="nisab-display-container">
+                                <span id="nisabValueDisplay">-- ج.م</span>
+                            </div>
+                        </div>
+                        
+                    </div>
+                </div>
+
+                <h3 class="font-bold text-xl text-primary-blue mb-4 border-b pb-2">2. إجمالي الأصول النقدية (المدخرات وعروض التجارة)</h3>
+
+                <div id="zakatInputs" class="space-y-3"> 
+                    
+                    <div class="input-group">
+                        <label for="cashEGP" class="font-semibold block mb-1 text-sm">النقود والإيداعات البنكية (بالجنيه المصري)</label>
+                        <input type="number" id="cashEGP" placeholder="أدخل إجمالي الجنيهات المصرية" min="0" oninput="calculateZakat()">
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        
+                        <div class="input-group">
+                            <label for="cashUSD" class="font-semibold block mb-1 text-sm">الدولار ($): المبلغ | سعر الصرف (ج.م)</label>
+                            <div class="currency-input-flex">
+                                <input type="number" id="cashUSD" placeholder="كمية الدولار" min="0" oninput="calculateZakat()">
+                                <input type="number" id="rateUSD" placeholder="سعر الصرف" min="1" oninput="calculateZakat()">
+                            </div>
+                        </div>
+
+                        <div class="input-group">
+                            <label for="cashEUR" class="font-semibold block mb-1 text-sm">اليورو (€): المبلغ | سعر الصرف (ج.م)</label>
+                            <div class="currency-input-flex">
+                                <input type="number" id="cashEUR" placeholder="كمية اليورو" min="0" oninput="calculateZakat()">
+                                <input type="number" id="rateEUR" placeholder="سعر الصرف" min="1" oninput="calculateZakat()">
+                            </div>
+                        </div>
+
+                        <div class="input-group">
+                            <label for="cashAED" class="font-semibold block mb-1 text-sm">الدرهم (د.إ): المبلغ | سعر الصرف (ج.م)</label>
+                            <div class="currency-input-flex">
+                                <input type="number" id="cashAED" placeholder="كمية الدرهم" min="0" oninput="calculateZakat()">
+                                <input type="number" id="rateAED" placeholder="سعر الصرف" min="1" oninput="calculateZakat()">
+                            </div>
+                        </div>
+                        
+                    </div>
+                    
+                    <h3 class="font-bold text-lg text-primary-blue mt-6 border-t pt-4">3. قيمة الأصول الأخرى (بالجنيه المصري)</h3>
+
+                    <div class="input-group">
+                        <label for="gold" class="font-semibold block mb-1 text-sm">قيمة الذهب والفضة المُعد للادخار (ج.م)</label>
+                        <input type="number" id="gold" placeholder="قيمة الذهب والفضة بأسعار اليوم" min="0" oninput="calculateZakat()">
+                    </div>
+
+                    <div class="input-group">
+                        <label for="shares" class="font-semibold block mb-1 text-sm">قيمة الأسهم وعروض التجارة (ج.م)</label>
+                        <input type="number" id="shares" placeholder="القيمة الحالية للأسهم أو التجارة" min="0" oninput="calculateZakat()">
+                    </div>
+                    
+                    <h3 class="font-bold text-lg text-red-700 mt-6 border-t pt-4">4. الديون الواجب خصمها (بالجنيه المصري)</h3>
+                    <div class="input-group">
+                        <label for="debts" class="font-semibold block mb-1 text-red-700 text-sm">إجمالي الديون التي عليك ويجب سدادها (ج.م)</label>
+                        <input type="number" id="debts" placeholder="إجمالي الديون المستحقة" min="0" oninput="calculateZakat()">
+                    </div>
+                </div>
+
+                <div class="result-box">
+                    <h3 class="border-b border-white border-opacity-30 pb-2 mb-2 font-bold text-xl">
+                        صافي الأموال الخاضعة للزكاة (بالجنيه المصري)
+                    </h3>
+                    <span id="totalZakatAssets" class="text-2xl font-bold text-white">0 ج.م</span>
+                    
+                    <h3 class="mt-4 font-bold text-xl">الزكاة الواجبة (2.5% أو ربع العشر)</h3>
+                    <span id="finalZakatAmount" class="zakat-amount">0 ج.م</span>
+                    
+                    <span id="zakatStatus" class="zakat-status-note text-lg font-bold block mt-2"></span>
+                    
+                    <div class="mt-6">
+                        <a href="https://sites.google.com/view/daleel-el-kheir-donations" target="_blank" class="donate-button inline-flex items-center justify-center gap-2">
+                            <i class="fas fa-heart"></i>
+                            سدد زكاتك الآن عبر مشاريعنا المعتمدة
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="lg:col-span-1 pt-10 lg:pt-0">
+            
+            <div class="sidebar-card">
+                <h2 class="text-xl font-bold text-primary-blue mb-3 pb-2 flex items-center">
+                    <i class="fas fa-check-circle ml-2 text-2xl"></i>
+                    شروط وجوب زكاة المال (الركائز الأربعة)
+                </h2>
+                <ul class="list-none text-sm text-text-dark space-y-3 pr-4 list-fiqh">
+                    <li> **الملك التام:** أن يكون المال مملوكاً لك ملكية تامة.</li>
+                    <li> **بلوغ النصاب:** أن يصل إلى قيمة 85 جرام ذهب خالص (عيار 24) أو 595 جرام فضة خالصة.</li>
+                    <li> **حولان الحول:** أن يمر عام هجري كامل على بلوغ المال للنصاب دون أن ينقص عن النصاب خلاله.</li>
+                    <li> **أن يكون فائضاً:** أن يكون المال زائداً عن احتياجاتك الأساسية وديونك.</li>
+                </ul>
+            </div>
+            
+            <div class="sidebar-card">
+                   <h2 class="text-xl font-bold text-primary-blue mb-3 pb-2 flex items-center">
+                    <i class="fas fa-gavel ml-2 text-2xl"></i>
+                    أحكام وتوضيحات فقهية
+                </h2>
+                
+                <p class="text-sm font-semibold mt-2 text-text-dark">
+                    توضيح بخصوص نصاب الذهب والفضة:
+                </p>
+                <ul class="list-disc text-sm text-text-dark space-y-2 pr-5 mb-4">
+                    <li> **نصاب الذهب:** 85 جراماً من الذهب الخالص (عيار 24).</li>
+                    <li> **نصاب الفضة:** 595 جراماً من الفضة الخالصة.</li>
+                    <li> **حساب الذهب غير الخالص (عيار 21 أو أقل):** يتم ضرب وزن الذهب المملوك في العيار الخاص به، ثم نقسم الناتج على 24. إذا بلغ الحاصل 85 جراماً فأكثر وجبت فيه الزكاة.</li>
+                    <li> **زكاة الذهب المُعد للزينة:** يُفضل إخراج زكاته خروجاً من الخلاف الفقهي، فالأحوط إخراج الزكاة عنه إذا بلغ النصاب.</li>
+                </ul>
+                
+                <p class="text-sm text-text-dark mb-3 font-semibold">
+                    مصارف الزكاة الثمانية:
+                </p>
+                <div class="fiqh-note">
+                    <p class="text-sm text-gray-800 font-medium italic">
+                        (إِنَّمَا الصَّدَقَاتُ لِلْفُقَرَاءِ وَالْمَسَاكِينِ وَالْعَامِلِينَ عَلَيْهَا وَالْمُؤَلَّفَةِ قُلُوبُهُمْ وَفِي الرِّقَابِ وَالْغَارِمِينَ وَفِي سَبِيلِ اللَّهِ وَابْنِ السَّبِيلِ ۖ فَرِيضَةً مِّنَ اللَّهِ ۗ وَاللَّهُ عَلِيمٌ حَكِيمٌ) (التوبة: 60)
+                    </p>
+                </div>
+            </div>
+
+            <div class="sidebar-card">
+                <h2 class="text-xl font-bold text-primary-blue mb-3 pb-2 flex items-center">
+                    <i class="fas fa-leaf ml-2 text-2xl"></i>
+                    نصابات الزكاة الأخرى (الأنعام والزروع)
+                </h2>
+                <p class="text-sm font-semibold mt-2 text-text-dark mb-2">
+                    **شروط عامة لزكاة الأنعام:** أن تبلغ النصاب، أن يمر عليها عام كامل، أن تكون صائمة الحول وغير عاملة.
+                </p>
+                <ul class="list-disc text-sm text-text-dark space-y-3 pr-5">
+                    <li> **نصاب الإبل:** خمس من الإبل، فيها شاة. (وفي كل خمس وعشرين: بنت مخاض).</li>
+                    <li> **نصاب الغنم:** أربعون من الغنم، فيها شاة واحدة (عمرها لا يقل عن سنة).</li>
+                    <li> **نصاب البقر:** ثلاثون من البقر، فيها تبيع واحد (ما أتم عام ودخل في الثاني).</li>
+                    <li> **نصاب زكاة الحبوب والزروع:** خمسة أوسق (الوسق 60 صاعاً)، وهو ما يعادل تقريباً 612 كيلوغراماً تقريباً. (الزكاة تجب على ما استنبت لغرض الاستثمار).</li>
+                </ul>
+            </div>
+            
+        </div>
+    </div>
+</main>
+
+<script>
+    // ----------------------------------------------------
+    // --- متغيرات الحاسبة والوظائف الرئيسية ---
+    // ----------------------------------------------------
+
+    // النصاب الشرعي ثابت بالوزن (85 جرام ذهب عيار 24 الخالص)
+    const NISAB_WEIGHT_GRAMS = 85; 
+    
+    // دالة تنسيق العملة
+    function formatCurrency(n) {
+        const num = Number(n);
+        const displayNum = Math.max(0, num); 
+        // استخدام toLocaleString لضمان تنسيق الأرقام العربي مع فواصل الألف
+        return displayNum.toLocaleString('ar-EG', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+    }
+
+    // الدالة الرئيسية لحساب الزكاة
+    function calculateZakat() {
+        // 1. جلب أسعار الصرف وقيمة الذهب
+        const goldPrice = parseFloat(document.getElementById('goldPrice').value) || 0;
+        const rateUSD = parseFloat(document.getElementById('rateUSD').value) || 0;
+        const rateEUR = parseFloat(document.getElementById('rateEUR').value) || 0;
+        const rateAED = parseFloat(document.getElementById('rateAED').value) || 0;
+
+        // 2. حساب النصاب الشرعي بالجنيه المصري (ديناميكي)
+        let nisabValue = 0;
+        if (goldPrice > 0) {
+            // يتم التقريب لأقرب رقم صحيح
+            nisabValue = Math.round(NISAB_WEIGHT_GRAMS * goldPrice);
+        }
+
+        // عرض النصاب المحسوب 
+        document.getElementById('nisabValueDisplay').textContent = formatCurrency(nisabValue) + ' ج.م';
+
+        // 3. جلب قيم الأصول (لضمان أنها ليست سالبة)
+        const cashEGP = Math.max(0, parseFloat(document.getElementById('cashEGP').value) || 0);
+        const cashUSD = Math.max(0, parseFloat(document.getElementById('cashUSD').value) || 0);
+        const cashEUR = Math.max(0, parseFloat(document.getElementById('cashEUR').value) || 0);
+        const cashAED = Math.max(0, parseFloat(document.getElementById('cashAED').value) || 0);
+        const goldValue = Math.max(0, parseFloat(document.getElementById('gold').value) || 0);
+        const shares = Math.max(0, parseFloat(document.getElementById('shares').value) || 0);
+        const debts = Math.max(0, parseFloat(document.getElementById('debts').value) || 0);
+
+        // 4. تحويل العملات إلى الجنيه المصري (يتم التحويل فقط إذا تم إدخال سعر الصرف)
+        let convertedUSD = 0;
+        if (cashUSD > 0 && rateUSD > 0) {
+            convertedUSD = cashUSD * rateUSD;
+        }
+
+        let convertedEUR = 0;
+        if (cashEUR > 0 && rateEUR > 0) {
+            convertedEUR = cashEUR * rateEUR;
+        }
+
+        let convertedAED = 0;
+        if (cashAED > 0 && rateAED > 0) {
+            convertedAED = cashAED * rateAED;
+        }
+
+        // 5. حساب إجمالي الأصول (بالجنيه المصري)
+        const totalAssetsEGP = cashEGP + convertedUSD + convertedEUR + convertedAED + goldValue + shares;
+        
+        // 6. حساب صافي الأموال (الأصول - الديون)
+        const netAssets = Math.max(0, totalAssetsEGP - debts);
+
+        // تحديث إجمالي الأموال المعروض
+        document.getElementById('totalZakatAssets').textContent = formatCurrency(netAssets) + ' ج.م';
+
+        let zakatAmount = 0;
+        const finalAmountElement = document.getElementById('finalZakatAmount');
+        const statusElement = document.getElementById('zakatStatus');
+
+        // 7. تطبيق شرط وجوب الزكاة (صافي الأموال >= النصاب المحسوب)
+        if (netAssets >= nisabValue && nisabValue > 0) {
+            zakatAmount = Math.round(netAssets * 0.025); // 2.5%
+            
+            // تهيئة حالة الزكاة الواجبة
+            statusElement.textContent = `مبلغ الزكاة المحتسب: ${formatCurrency(zakatAmount)} ج.م`; 
+            statusElement.style.color = 'white'; 
+            finalAmountElement.style.color = 'var(--primary-orange)'; // اللون البرتقالي للنتيجة الإيجابية
+        } else {
+            // 8. إذا كان أقل من النصاب
+            zakatAmount = 0;
+            if (nisabValue === 0 && (totalAssetsEGP > 0 || debts > 0)) {
+                // رسالة خاصة إذا لم يدخل المستخدم سعر الذهب
+                statusElement.textContent = "(يرجى إدخال سعر جرام الذهب عيار 24 لحساب النصاب)";
+            } else if (nisabValue > 0 && netAssets > 0) {
+                 // إذا تم إدخال سعر الذهب ولكن المبلغ أقل من النصاب
+                 statusElement.textContent = `(صافي المال لم يبلغ النصاب: ${formatCurrency(nisabValue)} ج.م. لا تجب عليك الزكاة الآن)`;
+            } else {
+                // إذا كانت كل المدخلات أصفار أو فارغة
+                 statusElement.textContent = `(لم يبلغ النصاب، لا تجب عليك الزكاة الآن)`;
+            }
+            
+            // جعل الرسالة والنتيجة باللون الأصفر كتحذير/تنبيه
+            statusElement.style.color = '#ffdd57'; 
+            finalAmountElement.style.color = '#ffdd57'; 
+        }
+        
+        // عرض النتيجة النهائية
+        finalAmountElement.textContent = formatCurrency(zakatAmount) + ' ج.م';
+    }
+
+    // الإطلاق الأولي
+    document.addEventListener('DOMContentLoaded', () => {
+        // تشغيل الحاسبة لتعيين الأصفار الأولية وحساب النصاب المبدئي
+        calculateZakat(); 
+    });
+</script>
+</body>
+</html>
